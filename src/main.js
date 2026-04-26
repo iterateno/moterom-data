@@ -4,10 +4,17 @@ import ServerShutdownError from "./ServerShutdownError.js";
 import * as http from "node:http";
 import { Buffer } from "node:buffer";
 import process from "node:process";
+import Server from "./server/Server.js";
+import healthHandler from "./server/handlers/health.js";
 
+/**
+ * Application entrypoint
+ * @returns {Promise<void>} - Resolves when the server shuts down.
+ */
 export async function main() {
   const ctrl = new AbortController();
-  const server = http.createServer();
+  const server = new Server(http.createServer());
+  server.signal = ctrl.signal;
 
   process.addListener("SIGTERM", () =>
     ctrl.abort(new ServerShutdownError("received SIGTERM")),
@@ -29,15 +36,12 @@ export async function main() {
       .filter((v) => v.length > 0),
   );
 
-  // Listen to the request event
-  server.on("request", errorHandler(roomHandler(ctrl.signal, status)));
+  server.add(/^\/health$/i, healthHandler);
+  server.add(/^\/(?<room_id>[^/]+)/, roomHandler(status));
 
   const port = Number.parseInt(process.env["PORT"] ?? "8080");
   try {
-    await Promise.all([
-      status.watch(ctrl.signal),
-      serve(ctrl.signal, server, port),
-    ]);
+    await Promise.all([status.watch(ctrl.signal), server.serve(port)]);
   } catch (err) {
     if (err instanceof ServerShutdownError) {
       console.warn("server shutdown");
@@ -46,29 +50,14 @@ export async function main() {
 }
 
 /**
- * @param {AbortSignal} signal
- * @param {import("node:http").Server} server
- * @param {number} port
- * @return {Promise<void>}
+ * @param {FreeBusyMonitor} monitor - FreeBusy state monitor.
+ * @returns {import("./server/Server.js").RequestHandler} - The HTTP handler.
  */
-const serve = async (signal, server, port) =>
-  new Promise((resolve, reject) => {
-    server.listen(port);
-    signal.addEventListener("abort", () => server.close());
-
-    server.addListener("close", () => {
-      console.log("HTTP server closed");
-      resolve();
-    });
-  });
-
-/**
- * @param {AbortSignal} signal
- * @param {FreeBusyMonitor} status
- * @return {(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => Promise<void>}
- */
-const roomHandler = (signal, status) => async (req, res) => {
-  const requestedRoomId = getRoom(req.url);
+const roomHandler = (monitor) => async (req, res) => {
+  if (!req.pathParams.room_id) {
+    throw new Error("no room ID in path parameters");
+  }
+  const requestedRoomId = req.pathParams.room_id;
   if (!requestedRoomId) {
     res.writeHead(404, {
       "Cache-Control": "no-store",
@@ -78,7 +67,7 @@ const roomHandler = (signal, status) => async (req, res) => {
     return;
   }
 
-  const events = await status.room(requestedRoomId, signal);
+  const events = await monitor.room(requestedRoomId, req.signal);
   const roomEvents = events.map((event) => ({
     start: event.start.toISOString(),
     end: event.end.toISOString(),
@@ -91,37 +80,3 @@ const roomHandler = (signal, status) => async (req, res) => {
   });
   res.end(body);
 };
-
-/**
- * Get the room ID to respond for.
- *
- * @param {string | undefined} path
- * @return {string | undefined}
- */
-const getRoom = (path) => {
-  if (!path) {
-    return;
-  }
-  const match = path.match(/^\/+([^\/]+)(?:\/.*)?/);
-  if (!match) {
-    return;
-  }
-
-  return match[1];
-};
-
-/**
- * Wrap an HTTP handler in a try/catch block to give 500 internal server error messages instead of crashing.
- *
- * @param {(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => void} handler
- * @return {(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => void}
- */
-const errorHandler = (handler) => (req, res) =>
-  new Promise((resolve) => resolve(handler(req, res))).catch((err) => {
-    console.error("HTTP handler threw an error", { url: req.url, error: err });
-
-    res.writeHead(500, {
-      "Content-Type": "text/plain; charset=utf-8",
-    });
-    res.end("internal server error");
-  });

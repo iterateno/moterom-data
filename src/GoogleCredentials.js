@@ -56,8 +56,8 @@ export default class GoogleCredentials {
 
   /**
    *
-   * @param {string} rawKey
-   * @param {string | undefined} impersonate
+   * @param {string} rawKey - The JSON-encoded service account key.
+   * @param {string | undefined} impersonate - An optional user to impersonate.
    */
   constructor(rawKey, impersonate) {
     this.rawKey = rawKey;
@@ -72,7 +72,7 @@ export default class GoogleCredentials {
   }
 
   /**
-   * @return {Promise<import("node:crypto").webcrypto.CryptoKey>}
+   * @returns {Promise<import("node:crypto").webcrypto.CryptoKey>} The private key in the service account credentials.
    */
   async privateKey() {
     const keyData = Buffer.from(this.key.private_key, "utf8");
@@ -110,26 +110,26 @@ export default class GoogleCredentials {
   }
 
   /**
-   * @param {Headers} headers
-   * @return {Promise<void>}
+   * @param {Headers} headers - HTTP headers to apply credentials to.
+   * @returns {Promise<void>}
    */
   async addAuthentication(headers) {
     headers.set("Authorization", `Bearer ${await this.accessToken()}`);
   }
 
   /**
+   * Create the JWT header for an access token request.
    * @private
-   * @returns {{alg: "RS256", typ:"JWT", kid: string}}
+   * @returns {{alg: "RS256", typ:"JWT", kid: string}} The JWT header.
    */
   jwtHeader() {
     return { alg: "RS256", typ: "JWT", kid: this.key.private_key_id };
   }
 
   /**
+   * Create the JWT claims for an access token request.
    * @private
-   * @template T1
-   * @template T2
-   * @returns {AccessTokenRequestClaims}
+   * @returns {AccessTokenRequestClaims} The JWT claims.
    */
   jwtClaims() {
     const iat = Math.floor(new Date().getTime() / 1000);
@@ -149,8 +149,9 @@ export default class GoogleCredentials {
   }
 
   /**
+   * Create the encoded, serialized and signed payload for an access token request.
    * @private
-   * @return {Promise<string>}
+   * @returns {Promise<string>} The encoded request payload.
    */
   async accessTokenRequestData() {
     // See https://developers.google.com/identity/protocols/oauth2/service-account#authorizingrequests
@@ -203,8 +204,9 @@ export default class GoogleCredentials {
   }
 
   /**
+   * Fetcha new access token.
    * @private
-   * @return {Promise<{raw: string, expiresAt: Date}>}
+   * @returns {Promise<{raw: string, expiresAt: Date}>} The new access token.
    */
   async fetchAccessToken() {
     // See https://developers.google.com/identity/protocols/oauth2/service-account#authorizingrequests
@@ -239,7 +241,8 @@ export default class GoogleCredentials {
   }
 
   /**
-   * @returns {Promise<GoogleCredentials>}
+   * Create an instance of {@link GoogleCredentials} from environment variables.
+   * @returns {Promise<GoogleCredentials>} An instance of this class.
    */
   static async fromEnv() {
     const appCreds = process.env["GOOGLE_APPLICATION_CREDENTIALS"];

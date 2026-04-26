@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "module": "esnext",
+    "module": "nodenext",
     "target": "esnext",
     "noEmit": true,
 
@@ -19,8 +19,9 @@
     // "sourceMap": true,
     // "moduleResolution": "bundler",
 
-    "rootDirs": ["."],
-    "types": ["node"]
+    "types": ["node"],
+    "skipLibCheck": true
   },
-  "include": ["./src/**/*.js"]
+  "include": ["src/**.js"],
+  "exclude": ["node_modules"]
 }

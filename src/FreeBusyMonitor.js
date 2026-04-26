@@ -1,5 +1,3 @@
-import assert from "node:assert";
-
 /**
  * @typedef {{id: string, start: Date, end: Date}} FreeBusyEvent
  */
@@ -15,17 +13,18 @@ import assert from "node:assert";
  */
 
 /**
- * @param {number} timeoutMs
- * @param {AbortSignal} signal
- * @returns Promise<void>
+ * Sleep asynchronously for the given amount of milliseconds.
+ * @param {number} durationMs - Sleep duration in milliseconds.
+ * @param {AbortSignal} signal - Abort signal that can be used to stop sleeping.
+ * @returns {Promise<void>}
  */
-const tick = (timeoutMs, signal) =>
+const sleepMs = (durationMs, signal) =>
   new Promise((resolve, reject) => {
     const done = () => {
       signal?.removeEventListener("abort", abort);
       resolve("done");
     };
-    const timeout = setTimeout(done, timeoutMs);
+    const timeout = setTimeout(done, durationMs);
     const abort = () => {
       clearTimeout(timeout);
       reject(signal?.reason ?? "aborted");
@@ -61,8 +60,8 @@ export default class FreeBusyMonitor {
   static FREE_BUSY_URL = "https://www.googleapis.com/calendar/v3/freeBusy";
 
   /**
-   * @param {typeof global.fetch} fetch
-   * @param {string[]} ids
+   * @param {typeof global.fetch} fetch - Node.js fetch instance to use.
+   * @param {string[]} ids - Room IDs to monitor.
    */
   constructor(fetch, ids) {
     this.fetch = fetch;
@@ -73,9 +72,8 @@ export default class FreeBusyMonitor {
 
   /**
    * Keeps room events up-to-date.
-   *
-   * @param {AbortSignal} signal
-   * @return {Promise<void>}
+   * @param {AbortSignal} signal - Signal used to stop watching rooms.
+   * @returns {Promise<void>}
    */
   async watch(signal) {
     this.watched = true;
@@ -88,7 +86,7 @@ export default class FreeBusyMonitor {
       events: this.events.length,
     });
 
-    while (await tick(10000, signal)) {
+    while (await sleepMs(10000, signal)) {
       this.events = await this.freeBusyEvents(signal);
       console.debug("refreshed room event list", {
         events: this.events.length,
@@ -98,9 +96,9 @@ export default class FreeBusyMonitor {
 
   /**
    *
-   * @param {string} id
-   * @param {AbortSignal | undefined} signal
-   * @return {Promise<FreeBusyEvent[]>}
+   * @param {string} id - Room ID to get data for.
+   * @param {AbortSignal | undefined} signal - Optional signal that can be used to abort the room lookup.
+   * @returns {Promise<FreeBusyEvent[]>} - List of FreeBusyEvents for the given room ID.
    */
   async room(id, signal) {
     if (this.watched) {
@@ -112,8 +110,8 @@ export default class FreeBusyMonitor {
   }
 
   /**
-   * @param {AbortSignal | undefined} signal
-   * @return {Promise<FreeBusyEvent[]>}
+   * @param {AbortSignal | undefined} signal - Optional signal used to abort the request.
+   * @returns {Promise<FreeBusyEvent[]>} - FreeBusyEvents for all rooms watched by this instance.
    */
   async freeBusyEvents(signal) {
     const hour = 60 * 60 * 1000;
@@ -154,8 +152,8 @@ export default class FreeBusyMonitor {
   }
 
   /**
-   * @param {unknown} v
-   * @return {v is FreeBusyResponse}
+   * @param {unknown} v - The type to check.
+   * @returns {v is FreeBusyResponse} True if v is a FreeBusyResponse.
    */
   static isFreeBusyResponse(v) {
     if (typeof v !== "object" || v === null) {
