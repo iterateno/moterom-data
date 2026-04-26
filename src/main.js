@@ -90,10 +90,13 @@ const roomHandler = (signal, status) =>
 /**
  * Get the room ID to respond for.
  *
- * @param {string} path
+ * @param {string | undefined} path
  * @return {string | undefined}
  */
 const getRoom = (path) => {
+    if (!path) {
+        return
+    }
     const match = path.match(/^\/+([^\/]+)(?:\/.*)?/)
     if (!match) {
         return
