@@ -4,7 +4,7 @@ En liten HTTP-server som sjekker status på møterommene våre.
 
 Denne serveren kjører på lokalnettet vårt og brukes av skiltene som viser om møterommene er ledig.
 
-Serveren har ikke noen form for autentisering. 
+Serveren har ikke noen form for autentisering.
 Tanken er at dersom du rent fysisk er på WiFi-nettet vårt, så kan du helt fint finne ut om et møterom er opptatt eller ikke.
 Den eneste informasjonen serveren deler ut er en liste over når de neste møtene starter og slutter – ikke noe om deltakere eller innhold.
 
@@ -13,6 +13,7 @@ Den eneste informasjonen serveren deler ut er en liste over når de neste møten
 Bruk `pnpm start` eller `node src/index.js`.
 
 Du må sette følgende miljøvariabler:
+
 - `GOOGLE_APPLICATION_CREDENTIALS`: Må være [en service account key](https://docs.cloud.google.com/iam/docs/service-account-creds#key-types).
 - `ROOM_IDS`: Møterom som skal hentes data om.
   Du finner disse [i Google Workspace](https://admin.google.com/ac/calendarresources/resources). Gå inn på det aktuelle møterommet og kopier _Resource email_.
@@ -32,7 +33,7 @@ $ curl /dette_finner_du_i_google_workspace_admin@resource.calendar.google.com
 # Date: Sun, 26 Apr 2026 00:32:53 GMT
 # Connection: keep-alive
 # Keep-Alive: timeout=5
-# 
+#
 # [
 #   {
 #     "start": "2026-04-20T07:00:00.000Z",

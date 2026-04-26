@@ -1,3 +1,3 @@
-import {main} from "./main.js"
+import { main } from "./main.js";
 
-await main()
+await main();

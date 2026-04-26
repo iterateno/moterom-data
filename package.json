@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test src/",
-    "typecheck": "tsc --project jsconfig.json"
+    "typecheck": "tsc --project jsconfig.json",
+    "format": "prettier -w src README.md package.json jsconfig.json"
   },
   "type": "module",
   "author": "Marcus Pettersen Irgens <marcus@iterate.no>",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.12",
+    "prettier": "^3.8.3",
     "typescript": "^6.0"
   }
 }

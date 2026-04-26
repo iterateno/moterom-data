@@ -1,30 +1,26 @@
 {
-	"compilerOptions": {
-		"module": "esnext",
-		"target": "esnext",
-		"noEmit": true,
+  "compilerOptions": {
+    "module": "esnext",
+    "target": "esnext",
+    "noEmit": true,
 
-		"allowJs": true,
-		"checkJs": true,
+    "allowJs": true,
+    "checkJs": true,
 
-		"esModuleInterop": true,
-		"resolveJsonModule": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
 
-		"strict": true,
-		"forceConsistentCasingInFileNames": true,
-		"verbatimModuleSyntax": true,
-		"isolatedModules": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
 
-		// "skipLibCheck": true,
-		// "sourceMap": true,
-		// "moduleResolution": "bundler",
+    // "skipLibCheck": true,
+    // "sourceMap": true,
+    // "moduleResolution": "bundler",
 
-		"rootDirs": ["."],
-		"types": [
-			"node"
-		]
-	},
-	"include": [
-		"./src/**/*.js"
-	]
+    "rootDirs": ["."],
+    "types": ["node"]
+  },
+  "include": ["./src/**/*.js"]
 }
