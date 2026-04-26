@@ -1,0 +1,6 @@
+[tools]
+node = "lts"
+pnpm = "10"
+
+[env]
+_.path = ['{{config_root}}/node_modules/.bin']

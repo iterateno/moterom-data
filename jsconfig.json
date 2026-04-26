@@ -1,0 +1,30 @@
+{
+	"compilerOptions": {
+		"module": "esnext",
+		"target": "esnext",
+		"noEmit": true,
+
+		"allowJs": true,
+		"checkJs": true,
+
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+
+		"strict": true,
+		"forceConsistentCasingInFileNames": true,
+		"verbatimModuleSyntax": true,
+		"isolatedModules": true,
+
+		// "skipLibCheck": true,
+		// "sourceMap": true,
+		// "moduleResolution": "bundler",
+
+		"rootDirs": ["."],
+		"types": [
+			"node"
+		]
+	},
+	"include": [
+		"./src/**/*.js"
+	]
+}
